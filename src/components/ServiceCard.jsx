@@ -1,27 +1,79 @@
 export default function ServiceCard({ service, onClick }) {
   return (
     <div 
-      className="bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer hover:shadow-xl transition-all"
       onClick={() => onClick(service)}
+      className="group bg-white rounded-xl h-full flex flex-col cursor-pointer border border-gray-200 hover:border-[#8C7343]/30 transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden"
     >
-      <img 
-        src={service.image} 
-        alt={service.title}
-        className="w-full h-48 object-cover"
-      />
-      <div className="p-5">
-        <div className="flex justify-between items-start mb-2">
-          <h3 className="font-bold text-lg">{service.title}</h3>
-          <span className="text-2xl">{service.icon}</span>
+      {/* Шиммер-эффект при наведении */}
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 pointer-events-none z-10"></div>
+      
+      {/* Изображение */}
+      <div className="relative h-48 flex-shrink-0 rounded-t-xl overflow-hidden">
+        <img 
+          src={service.image} 
+          alt={service.title}
+          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
+        />
+        {/* Затемнение при наведении */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        
+        {/* Код с анимацией */}
+        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-[#8C7343] text-xs font-mono px-3 py-1.5 rounded-full transform group-hover:scale-110 group-hover:bg-[#8C7343] group-hover:text-white transition-all duration-500 shadow-sm">
+          {service.code}
         </div>
-        <p className="text-gray-500 text-sm mb-3">{service.shortDescription}</p>
-        <div className="flex justify-between items-center">
-          <span className="text-orange-600 font-bold">{service.price}</span>
-          <button className="bg-orange-600 text-white px-4 py-2 rounded-full text-sm">
-            Choose →
-          </button>
+        
+        {/* Иконка при наведении */}
+        <div className="absolute bottom-3 left-3 text-3xl opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
+          {service.icon}
         </div>
       </div>
+      
+      {/* Контент */}
+      <div className="p-5 flex flex-col flex-1">
+        {/* Категория с анимацией */}
+        <span className="text-xs px-3 py-1.5 bg-[#8C7343]/10 text-[#8C7343] rounded-full w-fit mb-3 group-hover:bg-[#8C7343] group-hover:text-white transition-all duration-500">
+          {service.category}
+        </span>
+        
+        {/* Название */}
+        <h3 className="text-lg font-semibold text-gray-800 mb-2 line-clamp-2 group-hover:text-[#8C7343] transition-colors duration-300">
+          {service.title}
+        </h3>
+        
+        {/* Описание */}
+        <p className="text-gray-500 text-sm mb-4 line-clamp-2 min-h-[40px]">
+          {service.shortDescription}
+        </p>
+        
+        {/* Опции с анимацией */}
+        <div className="flex flex-wrap gap-1.5 mb-4">
+          {service.options.slice(0, 3).map((option, index) => (
+            <span 
+              key={index}
+              className="text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-center min-w-[60px] hover:bg-[#8C7343]/10 hover:text-[#8C7343] hover:scale-105 transition-all duration-300 cursor-default"
+              style={{ transitionDelay: `${index * 50}ms` }}
+            >
+              {option}
+            </span>
+          ))}
+        </div>
+        
+        <div className="flex-1"></div>
+        
+        {/* Нижняя строка */}
+        <div className="flex items-center justify-between pt-4 border-t border-gray-100 group-hover:border-[#8C7343]/20 transition-colors duration-500">
+          <span className="text-[#8C7343] font-semibold text-sm group-hover:scale-110 transition-transform duration-300 origin-left">
+            {service.price}
+          </span>
+          <span className="text-gray-400 text-xs flex items-center gap-1 group-hover:text-gray-600 transition-colors duration-300">
+            <span className="group-hover:rotate-12 transition-transform duration-500 inline-block">🕐</span>
+            {service.duration || service.time}
+          </span>
+        </div>
+      </div>
+      
+      {/* Индикатор наведения - нижняя полоска */}
+      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#8C7343] to-[#6B5A35] transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
     </div>
   );
 }
