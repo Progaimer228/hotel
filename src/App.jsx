@@ -25,9 +25,9 @@ function App() {
 
   const filteredServices = services.filter(service => {
     const matchesCategory = activeCategory === 'All' || service.category === activeCategory;
-    const matchesSearch = service.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          service.shortDescription.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          service.code.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch = (service.code || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          (service.title?.en || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          (service.title?.ru || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -39,7 +39,8 @@ function App() {
     const requestCode = generateRequestCode(selectedService.code, formData.roomNumber);
     await saveRequest({
       code: requestCode, serviceCode: selectedService.code,
-      serviceName: selectedService.title, roomNumber: formData.roomNumber,
+      serviceName: selectedService.title?.en || selectedService.title,
+      roomNumber: formData.roomNumber,
       date: formData.date, time: formData.time,
       guests: formData.guests, option: formData.option, price: selectedService.price
     });
@@ -98,7 +99,7 @@ function App() {
             </div>
 
             {filteredServices.length === 0 ? (
-              <div className="text-center py-16 animate-fadeIn"><span className="text-5xl mb-4 block animate-float">🔍</span><p className="text-gray-500 text-lg">{t.services.noResults}</p><p className="text-gray-400 text-sm mt-2">{t.services.noResultsDesc}</p></div>
+              <div className="text-center py-16 animate-fadeIn"><span className="text-5xl mb-4 block animate-float">🔍</span><p className="text-gray-500 text-lg">{t.services.noResults}</p></div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {filteredServices.map((service, index) => (
@@ -108,16 +109,6 @@ function App() {
                 ))}
               </div>
             )}
-
-            <div className="mt-20 flex justify-center items-center gap-6">
-              <div className="w-20 h-px bg-gradient-to-r from-transparent to-[#8C7343]/20"></div>
-              <div className="flex gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#8C7343]/30 animate-pulse-gold"></span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#8C7343]/60 animate-pulse-gold" style={{ animationDelay: '0.3s' }}></span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#8C7343]/30 animate-pulse-gold" style={{ animationDelay: '0.6s' }}></span>
-              </div>
-              <div className="w-20 h-px bg-gradient-to-l from-transparent to-[#8C7343]/20"></div>
-            </div>
           </main>
         </>
       )}
