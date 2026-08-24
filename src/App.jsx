@@ -26,8 +26,7 @@ function App() {
   const filteredServices = services.filter(service => {
     const matchesCategory = activeCategory === 'All' || service.category === activeCategory;
     const matchesSearch = (service.code || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          (service.title?.en || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          (service.title?.ru || '').toLowerCase().includes(searchQuery.toLowerCase());
+                          (service.title?.en || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesSearch;
   });
 
@@ -35,17 +34,25 @@ function App() {
   const handleBack = () => { setCurrentScreen('main'); setSelectedService(null); };
   const handleBook = () => { setCurrentScreen('form'); };
 
-  const handleFormSubmit = async (formData) => {
+  const handleFormSubmit = (formData) => {
     const requestCode = generateRequestCode(selectedService.code, formData.roomNumber);
-    await saveRequest({
-      code: requestCode, serviceCode: selectedService.code,
-      serviceName: selectedService.title?.en || selectedService.title,
-      roomNumber: formData.roomNumber,
-      date: formData.date, time: formData.time,
-      guests: formData.guests, option: formData.option, price: selectedService.price
-    });
+    
+    // Мгновенно показываем SuccessScreen
     setGeneratedCode(requestCode);
     setCurrentScreen('success');
+    
+    // Сохраняем в фоне без ожидания
+    saveRequest({
+      code: requestCode,
+      serviceCode: selectedService.code,
+      serviceName: typeof selectedService.title === 'object' ? selectedService.title.en : selectedService.title,
+      roomNumber: formData.roomNumber,
+      date: formData.date,
+      time: formData.time,
+      guests: formData.guests,
+      option: formData.option,
+      price: selectedService.price
+    }).catch(err => console.error('Save error:', err));
   };
 
   const handleNewRequest = () => { setCurrentScreen('main'); setSelectedService(null); setGeneratedCode(''); };
@@ -67,39 +74,24 @@ function App() {
         <>
           <Hero onExploreClick={scrollToServices} />
           <main ref={servicesRef} className="max-w-6xl mx-auto px-4 py-16">
-            <div className="text-center mb-8 animate-fadeInUp">
-              <div className="flex justify-center gap-2 mb-4">
-                {[...Array(3)].map((_, i) => (<span key={i} className="text-[#8C7343]/40 text-sm animate-pulse-gold" style={{ animationDelay: `${i * 0.3}s` }}>◆</span>))}
-              </div>
+            <div className="text-center mb-8">
               <h2 className="text-4xl md:text-5xl font-bold text-[#8C7343]">{t.services.title}</h2>
-              <div className="flex items-center justify-center gap-4 mt-4">
-                <div className="w-16 h-px bg-gradient-to-r from-transparent to-[#8C7343]/40"></div>
-                <span className="text-[#8C7343]/60 text-xs tracking-[0.3em]">{t.services.collection}</span>
-                <div className="w-16 h-px bg-gradient-to-l from-transparent to-[#8C7343]/40"></div>
-              </div>
             </div>
 
-            <div className="max-w-2xl mx-auto mb-10 animate-fadeInUp" style={{ animationDelay: '0.2s' }}>
+            <div className="max-w-2xl mx-auto mb-10">
               <div className="relative mb-6">
-                <input type="text" placeholder={t.services.search} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full px-5 py-4 pl-12 bg-white border border-gray-200 rounded-2xl text-gray-800 placeholder-gray-400 focus:border-[#8C7343] focus:outline-none transition-all duration-300 shadow-sm" />
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7343]">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
-                </span>
-                {searchQuery && (
-                  <button onClick={() => setSearchQuery('')} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                  </button>
-                )}
+                <input type="text" placeholder={t.services.search} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full px-5 py-4 pl-12 bg-white border border-gray-200 rounded-2xl text-gray-800" />
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[#8C7343]">🔍</span>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
                 {categories.map((category) => (
-                  <button key={category} onClick={() => setActiveCategory(category)} className={`px-4 py-2 rounded-full text-sm transition-all duration-300 hover:scale-105 ${activeCategory === category ? 'bg-[#8C7343] text-white shadow-md' : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'}`}>{category}</button>
+                  <button key={category} onClick={() => setActiveCategory(category)} className={`px-4 py-2 rounded-full text-sm ${activeCategory === category ? 'bg-[#8C7343] text-white' : 'bg-white text-gray-600 border'}`}>{category}</button>
                 ))}
               </div>
             </div>
 
             {filteredServices.length === 0 ? (
-              <div className="text-center py-16 animate-fadeIn"><span className="text-5xl mb-4 block animate-float">🔍</span><p className="text-gray-500 text-lg">{t.services.noResults}</p></div>
+              <div className="text-center py-16"><p className="text-gray-500">{t.services.noResults}</p></div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {filteredServices.map((service, index) => (
@@ -113,10 +105,25 @@ function App() {
         </>
       )}
 
-      {currentScreen === 'details' && selectedService && <div className="animate-fadeIn"><ServiceDetails service={selectedService} onBack={handleBack} onBook={handleBook} /></div>}
-      {currentScreen === 'form' && selectedService && <div className="animate-fadeIn"><RequestForm service={selectedService} onBack={handleBack} onSubmit={handleFormSubmit} /></div>}
-      {currentScreen === 'success' && selectedService && <SuccessScreen requestCode={generatedCode} service={selectedService} onNewRequest={handleNewRequest} />}
-      {currentScreen === 'staff' && <div className="animate-fadeIn"><StaffPanel onBack={() => setCurrentScreen('main')} /></div>}
+      {currentScreen === 'details' && selectedService && (
+        <ServiceDetails service={selectedService} onBack={handleBack} onBook={handleBook} />
+      )}
+      
+      {currentScreen === 'form' && selectedService && (
+        <RequestForm service={selectedService} onBack={handleBack} onSubmit={handleFormSubmit} />
+      )}
+      
+      {currentScreen === 'success' && selectedService && (
+        <SuccessScreen 
+          requestCode={generatedCode} 
+          service={selectedService} 
+          onNewRequest={handleNewRequest} 
+        />
+      )}
+
+      {currentScreen === 'staff' && (
+        <StaffPanel onBack={() => setCurrentScreen('main')} />
+      )}
 
       {currentScreen !== 'staff' && <ChatSupport />}
     </div>
